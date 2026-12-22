@@ -1,6 +1,8 @@
 import * as D from './data.js';
 import * as B from './build.js';
-import { PlayerStage, CLIP_LABELS, animPreviewParams } from './player3d.js';
+import { PlayerStage, CLIPS } from './engine/stage.js';
+import { playTrailer } from './engine/intro.js';
+const SHOW = D.ANIM_KEYS.filter(k => CLIPS[D.ANIMATIONS[k].clip]); // free throws and passing return with 3v3
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -511,8 +513,8 @@ function reqText(item) {
 RENDER.animations = () => {
   const b = state.build;
   return `${head('Step 6', 'Animations')}
-  <p class="note" style="margin:-4px 0 16px">Pick a package and it plays on your player. Locked packages show what ratings or height they need.</p>
-  ${D.ANIM_KEYS.map(key => {
+  <p class="note" style="margin:-4px 0 16px">Packages change how you play: jump shots change your release timing, the rest give a small edge. Preview shows the move itself.</p>
+  ${SHOW.map(key => {
     const def = D.ANIMATIONS[key];
     const sel = def.multi ? b.anims[key] : [b.anims[key]];
     return `<div class="anim-section">
@@ -544,15 +546,13 @@ AFTER.animations = p => {
       else state.build.anims[key] = [id, ...cur];
     } else state.build.anims[key] = id;
     commit(); renderPanelKeepScroll();
-    if (!def.multi || state.build.anims[key].includes(id)) stage?.play(def.clip, it.preview);
+    if (!def.multi || state.build.anims[key].includes(id)) stage?.play(def.clip);
     highlightClip(def.clip);
   });
 };
 function previewAnim(key) {
-  const def = D.ANIMATIONS[key];
-  if (def.multi && !state.build.anims[key].length) { stage?.play(def.clip, { jump: 0.6, power: 0.7 }); highlightClip(def.clip); return; }
-  const { clip, params } = animPreviewParams(state.build, key);
-  stage?.play(clip, params);
+  const { clip } = D.ANIMATIONS[key];
+  stage?.play(clip);
   highlightClip(clip);
 }
 
@@ -767,32 +767,26 @@ function highlightClip(clip) {
 }
 function buildAnimBar() {
   const bar = $('#animBar');
-  const map = { jumpShot: 'jumpShot', freeThrow: 'freeThrow', dribble: 'dribble', sizeUp: 'sizeUp', layup: 'layup', dunk: 'dunks', pass: 'passing' };
-  bar.innerHTML = Object.entries(CLIP_LABELS).map(([clip, label]) => `<button data-clip="${clip}" data-key="${map[clip]}">${label}</button>`).join('');
-  let dunkIdx = 0;
+  const map = { jumpShot: 'jumpShot', dribble: 'dribble', sizeUp: 'sizeUp', layup: 'layup', dunk: 'dunks' };
+  bar.innerHTML = Object.entries(CLIPS).map(([clip, label]) => `<button data-clip="${clip}" data-key="${map[clip]}">${label}</button>`).join('');
   bar.addEventListener('click', e => {
     const btn = e.target.closest('button');
     if (!btn) return;
-    const key = btn.dataset.key, def = D.ANIMATIONS[key];
-    if (def.multi && state.build.anims[key].length > 1) {
-      const ids = state.build.anims[key];
-      const it = def.items.find(i => i.id === ids[dunkIdx++ % ids.length]);
-      stage?.play(def.clip, it.preview);
-      highlightClip(def.clip);
-    } else previewAnim(key);
+    previewAnim(btn.dataset.key);
   });
-  if (stage) stage.onClipEnd = () => highlightClip(null);
 }
 
 // ---------- boot ----------
-function initStage() {
+async function initStage() {
   try {
-    stage = new PlayerStage($('#stageCanvas'));
+    let q = matchMedia('(pointer: coarse)').matches ? 'low' : 'medium'; try { q = JSON.parse(localStorage.getItem('bl_prefs_v3'))?.quality || q; } catch { /* default */ }
+    $('#stageCanvas').innerHTML = '<div class="stage-error">Loading your player…</div>'; const s = await PlayerStage.create($('#stageCanvas'), q); $('.stage-error')?.remove(); stage = s;
     window.__stage = stage;
   } catch (err) {
     console.error(err);
     $('#stageCanvas').innerHTML = '<div class="stage-error">3D preview needs WebGL, which isn’t available in this browser.<br>Everything else still works.</div>';
   }
+  if (stage) stage.onClipEnd = () => highlightClip(null);
   $('#viewSeg').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b || !stage) return; stage.setView(b.dataset.view); syncViewSeg(); });
   $('#rotateBtn').addEventListener('click', e => {
     const btn = e.currentTarget; const on = btn.getAttribute('aria-pressed') !== 'true';
@@ -815,11 +809,11 @@ function boot() {
 
   renderTabs();
   $('#tabs').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t) setTab(t.dataset.tab); });
-  initStage();
+  const ready = initStage();
   buildAnimBar();
   refreshHUD();
   renderPanel();
-  stage?.setBuild(build);
+  ready.then(intro).then(() => stage?.setBuild(state.build));
 
   document.addEventListener('click', async e => {
     const a = e.target.closest('[data-action]');
@@ -851,16 +845,11 @@ function boot() {
   });
 }
 
-boot();
-
 // first visit (or ?intro): the trailer plays before character creation
-(async () => {
-  let seen = false;
-  try { seen = localStorage.getItem('bl_intro_seen') === '1'; } catch { /* storage unavailable */ }
-  if ((seen || location.hash.startsWith('#b=')) && !new URLSearchParams(location.search).has('intro')) return;
-  const { playTrailer } = await import('./trailer.js');
-  stage?.pause();
-  await playTrailer({ quality: window.matchMedia('(pointer: coarse)').matches ? 'low' : 'medium' });
-  try { localStorage.setItem('bl_intro_seen', '1'); } catch { /* storage unavailable */ }
-  stage?.resume();
-})();
+async function intro() {
+  let seen = false; try { seen = localStorage.getItem('bl_intro_seen') === '1'; } catch { /* storage unavailable */ }
+  if (!stage || ((seen || location.hash.startsWith('#b=')) && !new URLSearchParams(location.search).has('intro'))) return;
+  stage.pause(); await playTrailer({ view: stage.v, build: state.build }); try { localStorage.setItem('bl_intro_seen', '1'); } catch { /* storage unavailable */ } stage.key = ''; stage.resume();
+}
+
+boot();

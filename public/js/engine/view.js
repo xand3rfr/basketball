@@ -34,7 +34,7 @@ export class GameView {
   }
   _ring(me) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.translate(128, 128); g.strokeStyle = '#ff2b42'; g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 98, 0, 7); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 108, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-13, 112); g.lineTo(13, 112); g.lineTo(0, 127); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = this.ring = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.25).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, opacity: .9 })); m.position.y = .012; this.scene.add(m); void me; }
   setPlayers(sim, kits, me = 0) {
-    for (const h of this.h) { this.scene.remove(h.root); h.dispose(); } this.sim = sim; this.me = me;
+    for (const h of this.h) { this.scene.remove(h.root); h.dispose(); } this.sim = sim; this.me = me; this.posed = false;
     this.h = sim.p.map((p, i) => { const h = new Human(p.build, kits[i], { quality: this.q }); h.root.traverse(o => { if (o.isMesh && this.q !== 'low') o.layers.enable(1); }); this.scene.add(h.root); return h; }); this.a = this.h.map(h => new Animator(h)); this.vs = sim.p.map(() => ({ st: '', t: 0, ph: 0, side: -1, w: { L: 0, R: 0 }, yawOff: 0, lean: V(), bend: V(), ball: V(0, 1, 0), roll: 0 }));
     this.reset();
   }
@@ -72,7 +72,7 @@ export class GameView {
     if (p.st === 'bump' || (p.st === 'move' && v.bump > 0)) { v.bump = p.st === 'bump' ? .25 : v.bump - dt; const k = p.st === 'bump' ? Math.sin(Math.PI * clamp(p.t / p.dur)) : 0; h.b.spine.rotateX(-.32 * k); h.b.spine.updateMatrixWorld(true); }
     if (p.st === 'stumble') { const k = Math.sin(Math.PI * clamp(p.t / p.dur)); h.b.spine.rotateZ((p.sdir || 1) * .42 * k); h.b.spine.rotateX(.25 * k); h.b.spine.updateMatrixWorld(true); }
     if (hold) this.handle(i, dt, yaw); else this.freeHands(i, dt, yaw);
-    const eye = p.st === 'fall' ? null : hold ? (p.st === 'shot' || p.st === 'finish' || Math.hypot(p.x, p.z) < 5 ? V(0, RIM_Y, 0) : V(o.x, 1.5, o.z)) : sim.ball.st === 'dribble' ? V(o.x, 1.15, o.z) : V(this.bp.x, this.bp.y, this.bp.z); a.lookAt(eye, eye ? .85 : 0, dt); a.shootLook = 0;
+    const eye = p.st === 'fall' ? null : this.posed ? this.cam.position : hold ? (p.st === 'shot' || p.st === 'finish' || Math.hypot(p.x, p.z) < 5 ? V(0, RIM_Y, 0) : V(o.x, 1.5, o.z)) : sim.ball.st === 'dribble' ? V(o.x, 1.15, o.z) : V(this.bp.x, this.bp.y, this.bp.z); a.lookAt(eye, eye ? .85 : 0, dt); a.shootLook = 0;
   }
   handle(i, dt, yaw) { // the ball belongs to this player: dribble it, carry it, or raise it to shoot
     const { sim } = this, p = sim.p[i], v = this.vs[i], a = this.a[i], h = this.h[i], fx = Math.sin(yaw), fz = Math.cos(yaw), W = (x, y, z) => V(v.x + fz * x + fx * z, y, v.z - fx * x + fz * z), hip = h.b.hips.getWorldPosition(V()).y, sp = Math.hypot(p.vx, p.vz), H = p.H; const s = p.shot;
