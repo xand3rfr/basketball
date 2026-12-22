@@ -4,7 +4,7 @@ const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_MSG = 48 * 1024;
 const MAX_BUILD = 12 * 1024;
 const ROOM_TTL_MS = 6 * 60 * 60 * 1000;
-const MODES = [2, 3], TARGETS = [11, 21], SCORING = ['12', '23'], DIFFS = ['rookie', 'pro', 'allstar', 'hof'];
+const SIDE = 1, TARGETS = [7, 11, 21];
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const genCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => CODE_CHARS[b % CODE_CHARS.length]).join('');
@@ -49,7 +49,7 @@ export class Room extends DurableObject {
     const url = new URL(req.url);
     if (url.pathname === '/init') {
       if (await this.load()) return new Response('exists', { status: 409 });
-      this.lobby = { code: url.searchParams.get('code'), host: null, phase: 'lobby', settings: { mode: 3, target: 21, scoring: '23', difficulty: 'pro' }, players: {}, order: 0 };
+      this.lobby = { code: url.searchParams.get('code'), host: null, phase: 'lobby', settings: { target: 11, makeTake: false }, players: {}, order: 0 };
       await this.save();
       await this.ctx.storage.setAlarm(Date.now() + ROOM_TTL_MS);
       return new Response('ok');
@@ -97,9 +97,9 @@ export class Room extends DurableObject {
       case 'hello': {
         if (me) return;
         if (L.phase !== 'lobby') return this.send(ws, { t: 'error', msg: 'That game already started.' });
-        const cap = L.settings.mode;
+        const cap = SIDE;
         if (Object.keys(L.players).length >= cap * 2) return this.send(ws, { t: 'error', msg: 'Room is full.' });
-        const build = typeof m.build === 'object' && JSON.stringify(m.build).length <= MAX_BUILD ? m.build : null;
+        const build = m.build && typeof m.build === 'object' && JSON.stringify(m.build).length <= MAX_BUILD ? m.build : null;
         if (!build) return this.send(ws, { t: 'error', msg: 'Invalid player build.' });
         const team = this.teamCount(0) <= this.teamCount(1) && this.teamCount(0) < cap ? 0 : 1;
         L.players[id] = { id, name: cleanName(m.name), build, team, ready: false, order: L.order++ };
@@ -113,7 +113,7 @@ export class Room extends DurableObject {
       case 'side': {
         if (!me || L.phase !== 'lobby') return;
         const team = m.team === 1 ? 1 : 0;
-        if (team !== me.team && this.teamCount(team) >= L.settings.mode) return this.send(ws, { t: 'error', msg: 'That side is full.' });
+        if (team !== me.team && this.teamCount(team) >= SIDE) return this.send(ws, { t: 'error', msg: 'That side is full.' });
         me.team = team; me.ready = false;
         break;
       }
@@ -126,26 +126,14 @@ export class Room extends DurableObject {
       case 'settings': {
         if (!isHost || L.phase !== 'lobby') return;
         const s = m.settings || {};
-        const next = {
-          mode: MODES.includes(s.mode) ? s.mode : L.settings.mode,
-          target: TARGETS.includes(s.target) ? s.target : L.settings.target,
-          scoring: SCORING.includes(s.scoring) ? s.scoring : L.settings.scoring,
-          difficulty: DIFFS.includes(s.difficulty) ? s.difficulty : L.settings.difficulty,
-        };
-        if (next.mode < L.settings.mode) {
-          const players = Object.values(L.players);
-          if (players.length > next.mode * 2) return this.send(ws, { t: 'error', msg: `Too many players for ${next.mode}v${next.mode}.` });
-          for (const team of [0, 1]) {
-            const side = players.filter(p => p.team === team).sort((a, b) => b.order - a.order);
-            while (side.length > next.mode) side.shift().team = 1 - team;
-          }
-        }
+        const next = { target: TARGETS.includes(s.target) ? s.target : L.settings.target, makeTake: typeof s.makeTake === 'boolean' ? s.makeTake : L.settings.makeTake };
         L.settings = next;
         for (const p of Object.values(L.players)) if (p.id !== id) p.ready = false;
         break;
       }
       case 'start': {
-        if (!isHost || L.phase !== 'lobby' || typeof m.cfg !== 'object') return;
+        if (!isHost || L.phase !== 'lobby' || !m.cfg || typeof m.cfg !== 'object') return;
+        if (Object.keys(L.players).length < 2) return this.send(ws, { t: 'error', msg: 'Waiting for an opponent to join.' });
         L.phase = 'game';
         await this.save();
         this.broadcast({ t: 'start', cfg: m.cfg });

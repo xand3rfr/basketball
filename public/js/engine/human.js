@@ -117,7 +117,7 @@ const HAIR = { // length in metres as a function of head position
 function skinTexture(build, size) {
   const L = build.look, tone = lum(L.skin), kind = tone < .5 ? 'african' : tone < .64 ? 'asian' : 'caucasian', im = A.skins[kind], [c, g] = mk(size);
   g.drawImage(im, 0, 0, size, size);
-  const d = g.getImageData(0, 0, size, size), p = d.data, ref = { african: [98, 62, 45], caucasian: [225, 168, 137], asian: [202, 157, 130] }[kind], tgt = rgb(L.skin), k = [1, 1, 1];
+  const d = g.getImageData(0, 0, size, size), p = d.data, ref = { african: [98, 62, 45], caucasian: [225, 168, 137], asian: [202, 157, 130] }[kind], tgt = rgb(L.skin).map((v, i) => v * (1 - Math.max(0, tone - .5) * [.42, .52, .56][i])), k = [1, 1, 1];
   for (let i = 0; i < 3; i++) k[i] = tgt[i] / ref[i];
   const kl = (k[0] * .4 + k[1] * .4 + k[2] * .2); for (let i = 0; i < 3; i++) k[i] = kl * .55 + k[i] * .45;
   const hc = rgb(HEX_HAIR[L.hairColor] || '#141010'), H = HAIR[L.hair], r = rng(5), x0 = Math.floor(size * .63), f = 1024 / size, hair = H?.paint || 0;

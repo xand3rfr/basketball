@@ -2,249 +2,75 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Blacktop Legends</title>
-  <meta name="description" content="2v2 and 3v3 streetball with your custom MyPLAYER. Play the AI or friends online.">
-  <meta name="theme-color" content="#070707">
+  <meta name="description" content="1v1 basketball in the browser with your own MyPLAYER. Play the CPU or a friend online.">
+  <meta name="theme-color" content="#08080b">
   <script type="importmap">{ "imports": { "three": "/vendor/three.module.min.js" } }</script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/app.css">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/play.css">
 </head>
-<body class="play">
-  <!-- ================= MENUS ================= -->
-  <div class="shell" id="shell">
-    <div class="menu-bg" aria-hidden="true">
-      <div class="bg-word">BLACKTOP</div>
-      <div class="bg-streaks"></div>
-      <div class="bg-stage" id="menuStage"></div>
-      <div class="bg-vignette"></div>
-    </div>
+<body>
+  <div id="court"></div>
 
-    <header class="mhdr">
-      <a class="mlogo" href="/" title="MyPLAYER Builder">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="3"/><path d="M3 24h42M24 3v42M9 9c8 6 8 24 0 30M39 9c-8 6-8 24 0 30" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
-        <span><b>Blacktop</b> Legends</span>
-      </a>
-      <div class="crumbs" id="crumbs"></div>
-      <button class="profile" id="profileBtn" title="Choose your player">
-        <span class="pf-ovr" id="pfOvr">--</span>
-        <span class="pf-text"><b id="pfName">--</b><small id="pfMeta">--</small></span>
-        <svg viewBox="0 0 24 24" class="pf-caret"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
+  <main id="menu" hidden>
+    <header class="top">
+      <a class="logo" href="/play.html">Blacktop <b>Legends</b></a>
+      <button class="me" id="meBtn" title="Change player"><span class="ovr" id="meOvr"></span><span><b id="meTitle"></b><small id="meSub"></small></span></button>
     </header>
 
-    <!-- main -->
-    <section class="scr" id="scr-main" data-title="Main Menu">
-      <div class="hero">
-        <div class="hero-kicker" id="heroKicker">Season 1</div>
-        <h1 class="hero-title">Blacktop<br><span>Legends</span></h1>
-      </div>
-      <nav class="tiles" aria-label="Game modes">
-        <button class="tile nav" data-go="setup">
-          <span class="tile-art art-play"></span>
-          <span class="tile-body"><span class="tile-k">Offline</span><span class="tile-t">Play Now</span><span class="tile-d">2v2 or 3v3 against the AI</span></span>
-        </button>
-        <button class="tile nav" data-go="online">
-          <span class="tile-art art-online"></span>
-          <span class="tile-body"><span class="tile-k">Online</span><span class="tile-t">Blacktop Online</span><span class="tile-d">Create or join a room with friends</span></span>
-        </button>
-        <a class="tile nav" href="/" data-go="builder">
-          <span class="tile-art art-builder"></span>
-          <span class="tile-body"><span class="tile-k">Create</span><span class="tile-t">MyPLAYER</span><span class="tile-d">Build and tune your player</span></span>
-        </a>
-        <button class="tile nav" data-go="settings">
-          <span class="tile-art art-settings"></span>
-          <span class="tile-body"><span class="tile-k">Options</span><span class="tile-t">Settings</span><span class="tile-d">Sound, camera and HUD</span></span>
-        </button>
+    <section class="scr" id="s-main">
+      <nav class="list" aria-label="Main menu">
+        <button data-go="setup"><b>Play Now</b><span>1v1 against the CPU</span></button>
+        <button data-go="online"><b>Play Online</b><span>1v1 a friend with a room code</span></button>
+        <button data-act="player"><b>MyPLAYER</b><span>Switch, build or tune your player</span></button>
+        <button data-go="settings"><b>Settings</b><span>Camera, graphics, sound, touch</span></button>
       </nav>
+      <div class="foot"><div class="rec"><b id="recWL">0-0</b><span>Record</span></div><div class="rec"><b id="recStreak">0</b><span>Win streak</span></div><div class="soon"><b>3v3 Runs</b><span>Coming soon</span></div><div class="soon"><b>MyCOURT</b><span>Coming soon</span></div><div class="soon"><b>Seasons</b><span>Coming soon</span></div></div>
     </section>
 
-    <!-- play now -->
-    <section class="scr" id="scr-setup" data-title="Play Now" hidden>
-      <div class="scr-grid">
-        <div class="panel-col">
-          <h2 class="scr-title"><small>Offline</small>Play Now</h2>
-          <div class="rows" id="setupRows"></div>
-        </div>
-        <div class="panel-col">
-          <div class="matchup" id="matchup"></div>
-          <div class="act-row">
-            <button class="btn nav" id="rerollBtn"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg><span>New Teams</span></button>
-            <button class="btn primary big nav" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><span>Tip Off</span></button>
-          </div>
-          <details class="howto" open><summary>Controls</summary>
-            <div class="ctl-grid">
-              <span><kbd>W A S D</kbd></span><span>Move</span>
-              <span><kbd>Shift</kbd></span><span>Sprint</span>
-              <span><kbd>E</kbd> hold</span><span>Shoot: release in the white window. Near the rim: layup / dunk</span>
-              <span><kbd>F</kbd></span><span>Pass · call for the ball</span>
-              <span><kbd>Z</kbd></span><span>Crossover</span>
-              <span><kbd>X</kbd></span><span>Behind the back</span>
-              <span><kbd>C</kbd></span><span>Spin move</span>
-              <span><kbd>V</kbd></span><span>Step-back (open jumper right after)</span>
-              <span><kbd>E</kbd> on D</span><span>Contest / block</span>
-              <span><kbd>F</kbd> on D</span><span>Steal</span>
-              <span><kbd>G</kbd> hold</span><span>Defensive stance: quicker slides, tougher contests</span>
-              <span><kbd>Esc</kbd></span><span>Pause</span>
-            </div>
-          </details>
-        </div>
-      </div>
+    <section class="scr" id="s-setup" hidden>
+      <div class="vs"><div class="side l"><span class="ovr" id="vO0"></span><b id="vN0"></b><small id="vM0"></small></div><i>VS</i><div class="side r"><span class="ovr" id="vO1"></span><b id="vN1"></b><small id="vM1"></small></div></div>
+      <div class="opts" id="setupRows"></div>
+      <div class="go"><button class="ghost" data-act="controls">Controls</button><button class="cta" data-act="tip">Tip Off</button></div>
     </section>
 
-    <!-- online -->
-    <section class="scr" id="scr-online" data-title="Blacktop Online" hidden>
-      <h2 class="scr-title center"><small>Online</small>Blacktop Online</h2>
-      <div class="online-cards">
-        <div class="ocard">
-          <div class="ocard-k">Host</div>
-          <div class="ocard-t">Create Room</div>
-          <p>Get a 4-letter code to share. Your browser runs the game, so keep this tab open.</p>
-          <button class="btn primary big nav" id="createBtn"><span>Create Room</span></button>
-        </div>
-        <div class="ocard">
-          <div class="ocard-k">Join</div>
-          <div class="ocard-t">Enter Code</div>
-          <p>Ask your friend for their room code.</p>
-          <div class="code-row">
-            <input class="code-input nav" id="codeInput" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" aria-label="Room code">
-            <button class="btn primary nav" id="joinBtn"><span>Join</span></button>
-          </div>
-        </div>
-      </div>
+    <section class="scr" id="s-online" hidden>
+      <h1>Play Online</h1>
+      <div class="cards"><div class="card"><h2>Start a room</h2><p>You get a 4-letter code to send to a friend. Keep this tab open: your browser runs the game.</p><button class="cta" data-act="create">Create Room</button></div>
+      <form class="card" id="joinForm"><h2>Join a room</h2><p>Type the code your friend sent you.</p><div class="code"><input id="codeIn" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" aria-label="Room code"><button class="cta">Join</button></div></form></div>
     </section>
 
-    <!-- lobby -->
-    <section class="scr" id="scr-lobby" data-title="Lobby" hidden>
-      <div class="lobby-top">
-        <div>
-          <div class="scr-kicker">Room Code</div>
-          <div class="room-code" id="roomCode">----</div>
-        </div>
-        <button class="btn nav" id="inviteBtn"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg><span>Copy Invite Link</span></button>
-      </div>
-      <div class="lobby-grid">
-        <div class="side side-home"><div class="side-head"><span>Home</span><b id="homeOvr"></b></div><div class="slots" id="slotsHome"></div></div>
-        <div class="vs-big">VS</div>
-        <div class="side side-away"><div class="side-head"><span>Away</span><b id="awayOvr"></b></div><div class="slots" id="slotsAway"></div></div>
-      </div>
-      <div class="lobby-bottom">
-        <div class="rows compact" id="lobbyRows"></div>
-        <div class="lobby-actions">
-          <button class="btn nav" id="sideBtn"><span>Switch Side</span></button>
-          <button class="btn nav" id="pickBtn"><span>Change Player</span></button>
-          <button class="btn nav" id="readyBtn"><span>Ready Up</span></button>
-          <button class="btn primary big nav" id="lobbyStartBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><span>Start Game</span></button>
-        </div>
-        <p class="note center" id="lobbyNote"></p>
-      </div>
+    <section class="scr" id="s-lobby" hidden>
+      <div class="room"><span>Room code</span><b id="roomCode">----</b><button class="ghost" data-act="invite">Copy invite link</button></div>
+      <div class="vs"><div class="side l" id="lp0"></div><i>VS</i><div class="side r" id="lp1"></div></div>
+      <div class="opts" id="lobbyRows"></div>
+      <div class="go"><button class="ghost" data-act="player">Change player</button><button class="cta" id="readyBtn" data-act="ready">Ready</button><button class="cta" id="startBtn" data-act="start">Tip Off</button></div>
+      <p class="note" id="lobbyNote"></p>
     </section>
 
-    <!-- settings -->
-    <section class="scr" id="scr-settings" data-title="Settings" hidden>
-      <div class="narrow">
-        <h2 class="scr-title"><small>Options</small>Settings</h2>
-        <div class="rows" id="settingsRows"></div>
-      </div>
-    </section>
+    <section class="scr" id="s-settings" hidden><h1>Settings</h1><div class="opts wide" id="setRows"></div></section>
+    <footer class="hint"><span id="hintBack"><kbd>Esc</kbd> / <kbd>B</kbd> Back</span><span><kbd>Enter</kbd> / <kbd>A</kbd> Select</span></footer>
+  </main>
 
-    <footer class="hints" id="hints">
-      <span><kbd>↑ ↓ ← →</kbd> Navigate</span><span><kbd>Enter</kbd> Select</span><span id="hintBack"><kbd>Esc</kbd> Back</span>
-    </footer>
+  <div id="hud" hidden>
+    <div id="scorebug" data-poss="0"><div class="tm a"><span id="sbN0"></span><b id="sb0">0</b></div><div class="mid"><b id="sbClock">20</b><span id="sbTo"></span></div><div class="tm b"><b id="sb1">0</b><span id="sbN1"></span></div></div>
+    <div id="meTag"><span id="meName"></span><div class="bar"><i id="stam"></i></div></div>
+    <div id="clear">Take it back past the arc</div>
+    <div id="meter"><div class="tube"><i id="mFill"></i></div><i id="mWin"></i></div><div id="fb"></div>
+    <div id="banner"></div><div id="ping"></div>
+    <button id="pauseBtn" aria-label="Pause"><i></i><i></i></button>
+    <div id="touch"><div class="stick" data-stick><i data-knob></i></div><div class="tb"><button data-tb="shoot" class="big"><em class="o">Shoot</em><em class="d">Block</em></button><button data-tb="sprint">Sprint</button><button data-tb="cross" class="o">Cross</button><button data-tb="behind" class="o">Behind</button><button data-tb="spin" class="o">Spin</button><button data-tb="stepback" class="o">Step</button><button data-tb="steal" class="d">Steal</button><button data-tb="guard" class="d">Guard</button></div></div>
   </div>
+  <div id="lower"><i id="loNum"></i><div><b id="loN"></b><span id="loM"></span></div></div>
+  <div id="replay"><b>Replay</b><span>Shoot to skip</span></div>
 
-  <!-- player picker -->
-  <dialog class="picker" id="picker">
-    <div class="pk-head">
-      <h3>Choose Player</h3>
-      <div class="pk-tabs" role="tablist">
-        <button class="pk-tab on" data-pk="mine">My Builds</button>
-        <button class="pk-tab" data-pk="preset">Presets</button>
-      </div>
-      <button class="icon-btn" data-pk-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </div>
-    <div class="pk-grid" id="pkGrid"></div>
-  </dialog>
-
-  <!-- ================= GAME ================= -->
-  <section class="game" id="game" hidden>
-    <div class="court" id="court"></div>
-    <div class="hud">
-      <div class="scorebug">
-        <div class="sb-team home"><span class="sb-name" id="sbHome">Home</span><span class="sb-pts" id="sMe">0</span></div>
-        <div class="sb-mid"><span class="sb-clock" id="sClock">20</span><span class="sb-to" id="sTo">To 21</span></div>
-        <div class="sb-team away"><span class="sb-pts" id="sThem">0</span><span class="sb-name" id="sbAway">Away</span></div>
-        <span class="sb-poss" id="sPoss" aria-hidden="true"></span>
-        <span class="sb-shotbar" id="sShotBar" aria-hidden="true"></span>
-      </div>
-      <button class="icon-btn pause-btn" id="pauseBtn" title="Pause (Esc)" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-      <div class="net-tag" id="netTag" hidden></div>
-      <div class="banner" id="banner"></div>
-      <div class="replay-tag" id="replayTag"></div>
-      <div class="clear-tag" id="clearTag">Clear the ball</div>
-      <div class="meter" id="meter"><div class="meter-fill" id="meterFill"></div><div class="meter-green" id="meterGreen"></div></div>
-      <div class="grade" id="grade"></div>
-      <div class="tags" id="tags"></div>
-      <div class="me-hud">
-        <span class="me-name" id="hudName"></span>
-        <div class="energy"><div class="energy-fill" id="energy"></div></div>
-      </div>
-      <div class="touch" id="touch">
-        <div class="stick" data-stick><div class="knob" data-knob></div></div>
-        <div class="tright">
-          <div class="tmoves" aria-label="Dribble moves">
-            <button class="tmove" data-move="cross">Cross</button>
-            <button class="tmove" data-move="btb">BTB</button>
-            <button class="tmove" data-move="spin">Spin</button>
-            <button class="tmove" data-move="step">Step</button>
-          </div>
-          <button class="tbtn guard" data-btn="guard">Guard</button>
-          <div class="tbtns">
-            <button class="tbtn pass" data-btn="pass"><span id="tPass">Pass</span></button>
-            <button class="tbtn sprint" data-btn="sprint">Sprint</button>
-            <button class="tbtn shoot" data-btn="shoot"><span id="tShoot">Shoot</span></button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="overlay" id="pause" hidden>
-      <div class="ov-card">
-        <h2 class="ov-title">Paused</h2>
-        <p class="note" id="pauseNote"></p>
-        <div class="ov-actions">
-          <button class="btn primary" data-ov="resume">Resume</button>
-          <button class="btn" data-ov="restart" id="ovRestart">Restart</button>
-          <button class="btn" data-ov="quit">Quit</button>
-        </div>
-      </div>
-    </div>
-    <div class="overlay" id="over" hidden>
-      <div class="ov-card wide">
-        <div class="ov-kicker" id="ovKicker">Final</div>
-        <h2 class="ov-title" id="ovTitle">You Win</h2>
-        <div class="ov-score" id="ovScore"></div>
-        <div class="pog" id="ovPog"></div>
-        <div class="box" id="ovBox"></div>
-        <div class="ov-actions" id="ovActions"></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="loader" id="loader" hidden>
-    <div class="ld-inner">
-      <div class="ld-kicker" id="ldKicker">Loading</div>
-      <div class="ld-title" id="ldTitle">Blacktop Run</div>
-      <div class="ld-bar"><div class="ld-fill" id="ldFill"></div></div>
-      <div class="ld-tip"><b>Tip</b><span id="ldTip"></span></div>
-    </div>
-    <svg class="ld-ball" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="3"/><path d="M3 24h42M24 3v42M9 9c8 6 8 24 0 30M39 9c-8 6-8 24 0 30" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
-  </div>
-  <div class="wipe" id="wipe"></div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="dlg"></dialog>
+  <div id="load"><div><b>Blacktop <em>Legends</em></b><span id="loadTxt">Loading the arena</span><i></i></div></div>
+  <div id="wipe"></div><div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="/js/play.js"></script>
 </body>
 </html>

@@ -30,7 +30,7 @@ export class Arena {
     this.scene = scene; this.q = quality; this.r = renderer; this.t = 0; this.cheer = 0; this.leds = []; const hi = quality === 'high', low = quality === 'low';
     scene.background = new THREE.Color('#06070b'); scene.fog = new THREE.Fog('#07080d', 26, 62); this._env(); this._lights(low);
     const { c, W, L } = floorCanvas(low ? 56 : hi ? 118 : 92, home, trim), map = tex(c), g = new THREE.PlaneGeometry(W, L); g.rotateX(-Math.PI / 2); g.translate(0, 0, L / 2 - 4.3);
-    this.floorMat = new THREE.MeshStandardMaterial({ map, color: '#b9ada0', roughness: .30, metalness: 0, envMapIntensity: .35 }); this.floor = new THREE.Mesh(g, this.floorMat); this.floor.receiveShadow = true; scene.add(this.floor); if (!low) this._mirror(hi);
+    this.floorMat = new THREE.MeshStandardMaterial({ map, color: '#b9ada0', roughness: .46, metalness: 0, envMapIntensity: .35 }); this.floor = new THREE.Mesh(g, this.floorMat); this.floor.receiveShadow = true; scene.add(this.floor); if (!low) this._mirror(hi);
     const out = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ color: '#0c0d12', roughness: .9 })); out.rotation.x = -Math.PI / 2; out.position.set(0, -.03, 12); scene.add(out);
     this.hoops = [this._hoop(0, 1), this._hoop(2 * MID_Z, -1)]; this._stands(low); this._boards(home); this._rafters(); this._sidelines(home);
   }

@@ -109,7 +109,7 @@ export const COUNTRIES = ['United States', 'Canada', 'Australia', 'Serbia', 'Fra
 export const COLLEGES = ['Duke', 'Kentucky', 'Kansas', 'North Carolina', 'UCLA', 'Gonzaga', 'Villanova', 'Michigan State', 'Arizona', 'UConn', 'Baylor', 'Houston', 'Texas', 'Florida', 'Syracuse', 'Indiana', 'Georgetown', 'Memphis', 'Overtime Elite', 'G League Ignite', 'International', 'Straight from High School', 'Rucker Park, NY', 'Venice Beach, CA', 'Brooklyn, NY', 'Chicago, IL', 'Oakland, CA', 'Baltimore, MD', 'Compton, CA', 'Philadelphia, PA'];
 
 export const SKIN_TONES = ['#f4d5bd', '#e8bf9f', '#d9a47f', '#c68b62', '#ad7349', '#8f5b37', '#76462a', '#5e3720', '#4a2a18', '#3a2012'];
-export const HAIR_STYLES = ['Bald', 'Buzz Cut', 'Low Fade', 'Waves', 'High Top', 'Afro', 'Twists', 'Dreads', 'Cornrows', 'Man Bun', 'Mohawk', 'Curly Top'];
+export const HAIR_STYLES = ['Bald', 'Buzz Cut', 'Low Fade', 'Short Crop', 'Side Part', 'Waves', 'High Top', 'Afro', 'Twists', 'Dreads', 'Cornrows', 'Man Bun', 'Mohawk', 'Curly Top'];
 export const HAIR_COLORS = { Black: '#141010', 'Dark Brown': '#2e1d14', Brown: '#5a3a24', Blonde: '#c9a35b', Bleached: '#e8dfc4', Red: '#8e3a1e', Gray: '#8a8a8a', Neon: '#39ff14' };
 export const FACIAL_HAIR = ['None', 'Stubble', 'Mustache', 'Goatee', 'Chin Strap', 'Full Beard', 'Big Beard'];
 export const EYE_COLORS = { Brown: '#5a3418', 'Dark Brown': '#2f1a0c', Hazel: '#8a6a2e', Green: '#3f7a3a', Blue: '#3a6fb0', Gray: '#7c8a94', Amber: '#b8801d' };
