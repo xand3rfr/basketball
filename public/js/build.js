@@ -230,8 +230,9 @@ export function derive(build) {
   };
 }
 
+const START = { closeShot: 68, drivingLayup: 75, drivingDunk: 68, standingDunk: 40, postControl: 45, midRange: 72, threePoint: 73, freeThrow: 70, passAccuracy: 71, ballHandle: 76, speedWithBall: 75, interiorDefense: 45, perimeterDefense: 69, steal: 65, block: 45, offensiveRebound: 38, defensiveRebound: 48, speed: 76, agility: 75, strength: 52, vertical: 73, stamina: 78 };
 export function defaultBuild() {
-  const attrs = Object.fromEntries(ATTR_KEYS.map(k => [k, 50]));
+  const attrs = Object.fromEntries(ATTR_KEYS.map(k => [k, START[k] ?? 60])); // about 75 overall: useful from the first game, with room to grow
   const b = {
     id: null, v: 1,
     identity: { first: 'Marcus', last: 'Reed', nickname: 'Blacktop', number: '0', age: 20, country: 'United States', college: 'Brooklyn, NY' },

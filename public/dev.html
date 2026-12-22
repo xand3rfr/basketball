@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,800;0,900;1,900&display=swap" rel="stylesheet"><style>body{margin:0;background:#222;overflow:hidden}#b{position:fixed;inset:0}</style><div id="b"></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module">
+window.__keep=1;import * as THREE from 'three';import {preload,GameView} from './js/engine/view.js';import {Sim,DT} from './js/engine/sim.js';import {Brain} from './js/engine/ai.js';import {defaultBuild} from './js/build.js';
+await preload();const q=new URLSearchParams(location.search);const mk=(o)=>{const b=defaultBuild();for(const k in b.attrs)b.attrs[k]=82;Object.assign(b.look,o.look||{});Object.assign(b.body,o.body||{});Object.assign(b.identity,o.id||{});return b};
+const B=[mk({}),mk({id:{last:'Banks'},look:{hair:'Afro',skin:'#5e3720',facialHair:'Goatee',shoes:'Triple White',tattoos:['Left Sleeve']},body:{height:80,weight:215,wingspan:84}})];
+const s=window.sim=new Sim(B,{seed:+(q.get('seed')||4),target:11}),br=[new Brain(s,0,'Pro'),new Brain(s,1,'Pro')];const t0=performance.now();
+const v=window.view=new GameView(document.getElementById('b'),s,{quality:q.get('q')||'medium',cam:q.get('cam')||'2k',kits:[{main:'#f4f4f4',trim:'#b01227',number:'0',name:'REED'},{main:'#16213f',trim:'#d9a62e',number:'32',name:'BANKS'}]});window.buildMs=performance.now()-t0;window.THREE=THREE;window.log=[];
+window.run=(sec,draw)=>{const n=Math.round(sec*60),ro=v.draw;v.draw=()=>{};for(let i=0;i<n;i++){br.forEach(b=>b.think(DT));s.step();for(const e of s.ev)log.push(s.time.toFixed(2)+' '+e.type+(e.kind?':'+e.kind:e.move?':'+e.move:''));s.ev.length=0;v.render(DT)}v.draw=ro;if(draw!==0)v.draw()};
+window.until=(f,max=60)=>{f=new Function('s','return '+f);let t=0;while(!f(s)&&t<max){run(1/60,0);t+=1/60}v.draw();return s.time};window.ready=1;
+</script>

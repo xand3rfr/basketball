@@ -16,12 +16,21 @@ export function loadHumans() {
     const f32 = (p, c) => new Float32Array(buf.slice(o + p, o + p + c * 4)), u16 = (p, c) => new Uint16Array(buf.slice(o + p, o + p + c * 2)), u8 = (p, c) => new Uint8Array(buf.slice(o + p, o + p + c));
     const M = {};
     for (const [k, m] of Object.entries(h.meshes)) M[k] = { nv: m.nv, idx: u16(m.idx, m.nv * 3), w: f32(m.w, m.nv * 3), off: f32(m.off, m.nv * 3), uv: f32(m.uv, m.nv * 2), tri: u16(m.tri, m.nt * 3), bi: u8(m.bi, m.nv * 4), bw: u8(m.bw, m.nv * 4), edge: m.edge !== undefined ? f32(m.edge, m.nv) : null };
+    for (const k of ['jersey', 'shorts']) split(M[k]);
     const morphs = {};
     for (const [k, m] of Object.entries(h.morphs)) morphs[k] = { i: u16(m.i, m.n), d: new Int16Array(buf.slice(o + m.d, o + m.d + m.n * 6)), s: m.s / 32767, j: m.j };
     A = { h, M, morphs, src: f32(h.src, h.nsrc * 3), skins: { african: afr, caucasian: cau, asian: asi }, headPos: pixels(pos, 1024), headMask: pixels(mask, 1024), eye, brows, brows2, lashes, short02, short04 };
     A.names = h.bones.map(b => b[0]); A.bi = Object.fromEntries(A.names.map((b, i) => [b, i]));
     return A;
   })();
+}
+
+function split(m) {
+  const { nv, tri } = m, seen = new Map(), key = (a, b) => (a < b ? a * 65536 + b : b * 65536 + a); for (let t = 0; t < tri.length; t += 3) for (let k = 0; k < 3; k++) { const q = key(tri[t + k], tri[t + (k + 1) % 3]); seen.set(q, (seen.get(q) || 0) + 1); }
+  const mid = new Map(), list = [], out = []; for (const [q, n] of seen) { const a = Math.floor(q / 65536), b = q % 65536; if (n > 1 && m.edge[a] < .002 && m.edge[b] < .002) { mid.set(q, nv + list.length); list.push([a, b]); } } if (!list.length) return;
+  const cut = (a, b, c) => { for (const [x, y, z] of [[a, b, c], [b, c, a], [c, a, b]]) { const v = mid.get(key(x, y)); if (v !== undefined) { cut(x, v, z); cut(v, y, z); return; } } out.push(a, b, c); }; for (let t = 0; t < tri.length; t += 3) cut(tri[t], tri[t + 1], tri[t + 2]);
+  const n = nv + list.length, grow = (A_, w) => { const o = new A_.constructor(n * w); o.set(A_); return o; }, uv = grow(m.uv, 2), bi = grow(m.bi, 4), bw = grow(m.bw, 4), edge = grow(m.edge, 1); list.forEach(([a, b], i) => { const v = nv + i; for (let k = 0; k < 2; k++) uv[v * 2 + k] = Math.abs(m.uv[a * 2] - m.uv[b * 2]) > .5 ? m.uv[a * 2 + k] : (m.uv[a * 2 + k] + m.uv[b * 2 + k]) / 2; const W = {}; for (const q of [a, b]) for (let k = 0; k < 4; k++) W[m.bi[q * 4 + k]] = (W[m.bi[q * 4 + k]] || 0) + m.bw[q * 4 + k]; const top = Object.entries(W).sort((x, y) => y[1] - x[1]).slice(0, 4), sum = top.reduce((x, y) => x + y[1], 0); top.forEach(([j, w], k) => { bi[v * 4 + k] = j; bw[v * 4 + k] = Math.round(w / sum * 255); }); edge[v] = .024; });
+  Object.assign(m, { tri: new Uint16Array(out), uv, bi, bw, edge, mid: list });
 }
 
 // ---------------------------------------------------------------- helpers
@@ -86,7 +95,7 @@ function weldNormals(p, tri) {
   const o = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const j = id[i] * 3, l = Math.hypot(acc[j], acc[j + 1], acc[j + 2]) || 1; o[i * 3] = acc[j] / l; o[i * 3 + 1] = acc[j + 1] / l; o[i * 3 + 2] = acc[j + 2] / l; } return o;
 }
 function geometry(sh, m) {
-  const g = new THREE.BufferGeometry(), p = skinPositions(sh, m);
+  const g = new THREE.BufferGeometry(); let p = skinPositions(sh, m); if (m.mid) { const e = new Float32Array(p.length + m.mid.length * 3); e.set(p); m.mid.forEach(([a, b], i) => { for (let k = 0; k < 3; k++) e[p.length + i * 3 + k] = (p[a * 3 + k] + p[b * 3 + k]) / 2; }); p = e; }
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(weldNormals(p, m.tri), 3));
   g.setAttribute('uv', new THREE.BufferAttribute(m.uv, 2)); g.setAttribute('skinIndex', new THREE.BufferAttribute(m.bi, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(m.bw, 4, true));
   g.setIndex(new THREE.BufferAttribute(m.tri, 1)); return g;
@@ -120,14 +129,14 @@ function skinTexture(build, size) {
   const d = g.getImageData(0, 0, size, size), p = d.data, ref = { african: [98, 62, 45], caucasian: [225, 168, 137], asian: [202, 157, 130] }[kind], tgt = rgb(L.skin).map((v, i) => v * (1 - Math.max(0, tone - .5) * [.42, .52, .56][i])), k = [1, 1, 1];
   for (let i = 0; i < 3; i++) k[i] = tgt[i] / ref[i];
   const kl = (k[0] * .4 + k[1] * .4 + k[2] * .2); for (let i = 0; i < 3; i++) k[i] = kl * .55 + k[i] * .45;
-  const hc = rgb(HEX_HAIR[L.hairColor] || '#141010'), H = HAIR[L.hair], r = rng(5), x0 = Math.floor(size * .63), f = 1024 / size, hair = H?.paint || 0;
+  const hc = rgb(HEX_HAIR[L.hairColor] || '#141010'), hb = ['Neon', 'Bleached'].includes(L.hairColor) ? [28, 20, 16] : hc, H = HAIR[L.hair], r = rng(5), x0 = Math.floor(size * .63), f = 1024 / size, hair = H?.paint || 0;
   for (let i = 0; i < p.length; i += 4) { p[i] *= k[0]; p[i + 1] *= k[1]; p[i + 2] *= k[2]; }
   for (let y = Math.floor(size * .14); y < size * .87; y++) for (let x = x0; x < size; x++) {
     const m = (Math.floor(y * f) * 1024 + Math.floor(x * f)) * 4; if (A.headMask[m] < 128) continue;
     const X = A.headPos[m] / 255, Y = A.headPos[m + 1] / 255, Z = A.headPos[m + 2] / 255; let a = 0;
     if (hair) { const s = scalpAmount(X, Y, Z) + (r() - .5) * .022; a = sm(-.004, .022, s) * hair; if (H.fade) a *= .22 + .78 * sm(.40, .72, Y + (Z < .4 ? .06 : 0)); if (H.rows) a *= .35 + .65 * Math.pow(Math.abs(Math.sin(X * Math.PI * H.rows)), .7); if (H.waves) a *= .78 + .22 * Math.sin(Math.hypot((X - .5) * 1.1, Y - .93, (Z - .3) * 1.2) * 85); }
     const be = beardAmount(X, Y, Z, L.facialHair); if (be > 0) a = Math.max(a, be * (.50 + .42 * r()));
-    if (a > .01) { a *= .80 + .2 * r(); const i = (y * size + x) * 4; for (let q = 0; q < 3; q++) p[i + q] = p[i + q] * (1 - a) + hc[q] * a; }
+    if (a > .01) { a *= .80 + .2 * r(); const i = (y * size + x) * 4; for (let q = 0; q < 3; q++) p[i + q] = p[i + q] * (1 - a) + (be > .01 && Y < .5 ? hb : hc)[q] * a; }
   }
   g.putImageData(d, 0, 0); return canvasTex(c);
 }
@@ -195,20 +204,20 @@ function clothMaterial(map, trim, width) {
 }
 function hairShell(sh, bodyGeo, build, low) {
   const H = HAIR[build.look.hair], big = build.look.facialHair === 'Big Beard' ? .020 : build.look.facialHair === 'Full Beard' ? .006 : 0; if (!H?.len && !big) return null;
-  const m = A.M.body, [lo, hi] = A.h.headBox, headB = A.bi.head, q = new Float32Array(m.nv * 3), use = new Uint8Array(m.nv), len = new Float32Array(m.nv);
-  for (let v = 0; v < m.nv; v++) { if (m.bi[v * 4] !== headB && m.bi[v * 4] !== A.bi.neck) continue; const i = m.idx[v * 3] * 3; const X = (A.src[i] - lo[0]) / (hi[0] - lo[0]), Y = (A.src[i + 1] - lo[1]) / (hi[1] - lo[1]), Z = (A.src[i + 2] - lo[2]) / (hi[2] - lo[2]); if (X < -.02 || X > 1.02 || Y < .02) continue; q.set([X, Y, Z], v * 3); let l = 0; if (H?.len && scalpAmount(X, Y, Z) > -.03) l = H.len(X, Y, Z) * sm(-.03, .03, scalpAmount(X, Y, Z)); const be = big && beardAmount(X, Y, Z, 'Full Beard'); if (be > .15) l = Math.max(l, big * be * (.5 + .5 * sm(.3, .05, Y))); len[v] = l; use[v] = l > .0005 ? 1 : 0; }
-  const tris = []; for (let t = 0; t < m.tri.length; t += 3) if (use[m.tri[t]] + use[m.tri[t + 1]] + use[m.tri[t + 2]] >= 2) tris.push(m.tri[t], m.tri[t + 1], m.tri[t + 2]);
+  const m = A.M.body, [lo, hi] = A.h.headBox, headB = A.bi.head, q = new Float32Array(m.nv * 3), use = new Uint8Array(m.nv), len = new Float32Array(m.nv), mask = new Float32Array(m.nv).fill(-.1);
+  for (let v = 0; v < m.nv; v++) { if (m.bi[v * 4] !== headB && m.bi[v * 4] !== A.bi.neck) continue; const i = m.idx[v * 3] * 3; const X = (A.src[i] - lo[0]) / (hi[0] - lo[0]), Y = (A.src[i + 1] - lo[1]) / (hi[1] - lo[1]), Z = (A.src[i + 2] - lo[2]) / (hi[2] - lo[2]); if (X < -.02 || X > 1.02 || Y < .02) continue; q.set([X, Y, Z], v * 3); let l = 0; if (H?.len && scalpAmount(X, Y, Z) > -.03) l = H.len(X, Y, Z) * sm(-.03, .03, scalpAmount(X, Y, Z)); const be = big && beardAmount(X, Y, Z, 'Full Beard'); if (be > .15) l = Math.max(l, big * be * (.5 + .5 * sm(.3, .05, Y))); len[v] = l; use[v] = l > .0005 ? 1 : 0; mask[v] = Math.max(H?.len ? scalpAmount(X, Y, Z) : -1, big ? be * .12 - .03 : -1); }
+  const tris = []; for (let t = 0; t < m.tri.length; t += 3) if (use[m.tri[t]] + use[m.tri[t + 1]] + use[m.tri[t + 2]] >= 1) tris.push(m.tri[t], m.tri[t + 1], m.tri[t + 2]);
   if (!tris.length) return null;
   const max = Math.max(...len), N = Math.min(low ? 9 : 20, Math.max(3, Math.ceil(max / .003))), ids = [...new Set(tris)], re = new Map(ids.map((v, i) => [v, i])), n = ids.length, P = bodyGeo.attributes.position.array, Nn = bodyGeo.attributes.normal.array;
-  const pos = new Float32Array(n * N * 3), nor = new Float32Array(n * N * 3), hs = new Float32Array(n * N * 4), si = new Uint8Array(n * N * 4), sw = new Uint8Array(n * N * 4), idx = [];
+  const pos = new Float32Array(n * N * 3), nor = new Float32Array(n * N * 3), hs = new Float32Array(n * N * 4), hm = new Float32Array(n * N), si = new Uint8Array(n * N * 4), sw = new Uint8Array(n * N * 4), idx = [];
   const topY = H?.up ? Math.max(...ids.map(v => P[v * 3 + 1])) + .055 : 0;
-  for (let L = 0; L < N; L++) { const h = (L + .6) / N; ids.forEach((v, i) => { const o = L * n + i, y = q[v * 3 + 1], up = H?.up ? sm(.72, .84, y) : 0; let dx = Nn[v * 3] * (1 - up * .8), dy = Nn[v * 3 + 1] * (1 - up) + up, dz = Nn[v * 3 + 2] * (1 - up * .8), l = len[v]; if (up > .5) l = Math.max(.004, topY - P[v * 3 + 1]); pos[o * 3] = P[v * 3] + dx * l * h; pos[o * 3 + 1] = P[v * 3 + 1] + dy * l * h; pos[o * 3 + 2] = P[v * 3 + 2] + dz * l * h; nor.set([Nn[v * 3], Nn[v * 3 + 1], Nn[v * 3 + 2]], o * 3); hs.set([P[v * 3], P[v * 3 + 1], P[v * 3 + 2], h], o * 4); for (let k = 0; k < 4; k++) { si[o * 4 + k] = m.bi[v * 4 + k]; sw[o * 4 + k] = m.bw[v * 4 + k]; } }); for (const t of tris) idx.push(L * n + re.get(t)); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('hs', new THREE.BufferAttribute(hs, 4)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); g.setIndex(idx);
+  for (let L = 0; L < N; L++) { const h = (L + .6) / N; ids.forEach((v, i) => { const o = L * n + i, y = q[v * 3 + 1], up = H?.up ? sm(.72, .84, y) : 0; let dx = Nn[v * 3] * (1 - up * .8), dy = Nn[v * 3 + 1] * (1 - up) + up, dz = Nn[v * 3 + 2] * (1 - up * .8), l = len[v]; if (up > .5) l = Math.max(.004, topY - P[v * 3 + 1]); pos[o * 3] = P[v * 3] + dx * l * h; pos[o * 3 + 1] = P[v * 3 + 1] + dy * l * h; pos[o * 3 + 2] = P[v * 3 + 2] + dz * l * h; nor.set([Nn[v * 3], Nn[v * 3 + 1], Nn[v * 3 + 2]], o * 3); hm[o] = Math.max(-.1, mask[v]); hs.set([P[v * 3], P[v * 3 + 1], P[v * 3 + 2], h], o * 4); for (let k = 0; k < 4; k++) { si[o * 4 + k] = m.bi[v * 4 + k]; sw[o * 4 + k] = m.bw[v * 4 + k]; } }); for (const t of tris) idx.push(L * n + re.get(t)); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('hs', new THREE.BufferAttribute(hs, 4)); g.setAttribute('hm', new THREE.BufferAttribute(hm, 1)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); g.setIndex(idx);
   const col = new THREE.Color(HEX_HAIR[build.look.hairColor] || '#15100e'), mat = new THREE.MeshStandardMaterial({ color: col, roughness: .82, side: THREE.DoubleSide }), cs = H?.curl ? 3.2 : 7;
   mat.onBeforeCompile = s => { s.uniforms.uN = { value: noiseTex() };
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 hs; varying vec4 vHs; varying vec3 vHn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHs = hs; vHn = normal;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vHs; varying vec3 vHn; uniform sampler2D uN;')
-      .replace('#include <map_fragment>', `vec3 w = pow(abs(normalize(vHn)), vec3(4.)); w /= w.x + w.y + w.z; vec3 hp = vHs.xyz * ${cs.toFixed(1)}; float n1 = texture2D(uN, hp.zy).g * w.x + texture2D(uN, hp.xz).g * w.y + texture2D(uN, hp.xy).g * w.z; float n2 = texture2D(uN, hp.zy * .21).b * w.x + texture2D(uN, hp.xz * .21).b * w.y + texture2D(uN, hp.xy * .21).b * w.z; if (n1 * .75 + n2 * .5 < .22 + vHs.w * .52) discard; diffuseColor.rgb *= .38 + .85 * vHs.w + (n1 - .5) * .3;`);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 hs; attribute float hm; varying float vHm; varying vec4 vHs; varying vec3 vHn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHs = hs; vHm = hm; vHn = normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vHm; varying vec4 vHs; varying vec3 vHn; uniform sampler2D uN;')
+      .replace('#include <map_fragment>', `vec3 w = pow(abs(normalize(vHn)), vec3(4.)); w /= w.x + w.y + w.z; vec3 hp = vHs.xyz * ${cs.toFixed(1)}; float n1 = texture2D(uN, hp.zy).g * w.x + texture2D(uN, hp.xz).g * w.y + texture2D(uN, hp.xy).g * w.z; float n2 = texture2D(uN, hp.zy * .21).b * w.x + texture2D(uN, hp.xz * .21).b * w.y + texture2D(uN, hp.xy * .21).b * w.z; if (vHm < (n1 - .5) * .035 + vHs.w * .018) discard; if (n1 * .75 + n2 * .5 < .22 + vHs.w * .52) discard; diffuseColor.rgb *= .32 + .62 * vHs.w + (n1 - .5) * .3;`);
   }; const o = new THREE.SkinnedMesh(g, mat); o.castShadow = true; return o;
 }
 function hairLocks(bodyGeo, build, [L, R], bun) { // twists, dreads, man bun: rigid on the head bone
@@ -237,7 +246,7 @@ export class Human {
     this.skin = add(bodyGeo, skinMaterial(skinTexture(build, low ? 1024 : 2048), low));
     const g2 = n => { const g = geometry(sh, A.M[n]); g.setAttribute('edge', new THREE.BufferAttribute(A.M[n].edge, 1)); return g; };
     const jt = canvasTex(jerseyCanvas(kit, low ? 512 : 1024)), st = canvasTex(shortsCanvas(kit)); jt.wrapS = st.wrapS = THREE.RepeatWrapping;
-    this.jersey = add(g2('jersey'), clothMaterial(jt, kit.trim, '.017')); this.shorts = add(g2('shorts'), clothMaterial(st, kit.trim, '.024'));
+    this.jersey = add(g2('jersey'), clothMaterial(jt, kit.trim, '.013')); this.shorts = add(g2('shorts'), clothMaterial(st, kit.trim, '.024'));
     const shoe = SHOE_HEX[L.shoes] || '#151517'; add(geometry(sh, A.M.shoes), new THREE.MeshStandardMaterial({ map: shoeCanvas(shoe, L.shoes === 'Triple Black' ? '#2c2c30' : L.shoes === 'Triple White' ? '#d5d8dc' : kit.main), roughness: .5 }));
     add(geometry(sh, A.M.eyes), new THREE.MeshStandardMaterial({ map: eyeTex(L.eyeColor), roughness: .12 }), false);
     const hc = new THREE.Color(HEX_HAIR[L.hairColor] || '#15100e'), card = (im, n, o = {}) => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return add(geometry(sh, A.M[n]), new THREE.MeshStandardMaterial({ map: t, color: hc, roughness: .6, side: THREE.DoubleSide, ...o }), !!o.alphaTest); };

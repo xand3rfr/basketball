@@ -24,7 +24,8 @@
 
     <section class="scr" id="s-main">
       <nav class="list" aria-label="Main menu">
-        <button data-go="setup"><b>Play Now</b><span>1v1 against the CPU</span></button>
+        <button data-go="setup"><b>Play Now</b><span>1v1 with your player or any league star</span></button>
+        <button data-go="career"><b>MyCAREER</b><span id="carSub">Streets to the pros. Earn every upgrade</span></button>
         <button data-go="online"><b>Play Online</b><span>1v1 a friend with a room code</span></button>
         <button data-act="player"><b>MyPLAYER</b><span>Switch, build or tune your player</span></button>
         <button data-go="settings"><b>Settings</b><span>Camera, graphics, sound, touch</span></button>
@@ -33,11 +34,12 @@
     </section>
 
     <section class="scr" id="s-setup" hidden>
-      <div class="vs"><div class="side l"><span class="ovr" id="vO0"></span><b id="vN0"></b><small id="vM0"></small></div><i>VS</i><div class="side r"><span class="ovr" id="vO1"></span><b id="vN1"></b><small id="vM1"></small></div></div>
+      <div class="vs"><div class="side l" id="v0"></div><i>VS</i><div class="side r" id="v1"></div></div>
       <div class="opts" id="setupRows"></div>
-      <div class="go"><button class="ghost" data-act="controls">Controls</button><button class="cta" data-act="tip">Tip Off</button></div>
+      <div class="go"><button class="ghost" data-act="controls">Controls</button><button class="ghost" data-act="player">Change player</button><button class="ghost" data-act="opp">Change opponent</button><button class="cta" data-act="tip">Tip Off</button></div>
     </section>
 
+    <section class="scr" id="s-career" hidden></section>
     <section class="scr" id="s-online" hidden>
       <h1>Play Online</h1>
       <div class="cards"><div class="card"><h2>Start a room</h2><p>You get a 4-letter code to send to a friend. Keep this tab open: your browser runs the game.</p><button class="cta" data-act="create">Create Room</button></div>
