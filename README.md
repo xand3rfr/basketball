@@ -1,92 +1,39 @@
 # Blacktop Legends
 
-An NBA 2K-style basketball game that runs in the browser on Cloudflare Workers. Build a MyPLAYER, then take them to the blacktop against the AI or your friends online.
+A 1v1 basketball game in the browser, on Cloudflare Workers. Create a MyPLAYER, start on the streets, get signed, and take on a parody league of 30 teams.
 
-## MyPLAYER Builder (`/`)
+All teams and players are made up. No real logos, names or likenesses are used.
 
-Build a player from scratch: identity, body, position, attributes, badges and animations. A live 3D model you can rotate updates as you go.
+## Modes (`/play.html`)
 
-- **Identity**: name, nickname, jersey number, age, country, college/hometown. The name and number show on the 3D jersey.
-- **Body & look**: height (5'7"–7'7"), weight, wingspan, body type, skin tone, 12 hairstyles, hair color, facial hair, eye color, 8 tattoo spots, jersey and shoe colors.
-- **Positions**: PG / SG / SF / PF / C. Each position weights the overall rating differently.
-- **22 attributes (25–99)** with 2K-style rules:
-  - Height, weight, wingspan and body type set a **max cap** for every rating.
-  - Each build has a **1,650-point budget**. Higher ratings cost more per point.
-- **Overall rating** and **archetype** (e.g. *3-Level Scoring Threat*, *Defensive Anchor*), recalculated live.
-- **41 badges** with Bronze → Legend tiers, unlocked from your ratings and paid for with badge points.
-- **Animations**: jump shot, free throw, dribble, size-ups, layups, dunk packages and passing, each with rating or height requirements.
-- **Saved builds** (kept in your browser), **share links**, **compare** two builds, a **random player** generator, and **reset**.
+- **Play Now**: use your MyPLAYER or any of the 90 league stars against the CPU, Rookie to Hall of Fame.
+- **MyCAREER**: beat five street legends, choose from three offers, play a 12-game season and the playoffs. Games pay coins (never real money) that raise ratings up to your potential, and badges level up as you use them.
+- **Play Online**: 1v1 with a 4-character room code or invite link.
 
-## Intro trailer
+## MyPLAYER creator (`/`)
 
-The first time you open the builder, a short trailer plays. It's skippable, and you can replay it from Settings → Intro Trailer or by opening `/?intro`. It runs live in the game engine: the floodlights come on, a preset star breaks a defender's ankles and throws down a slow-motion dunk, then **Coming Soon** cards tease *The City*, *Pro-Am 5v5* and *Ranked Seasons*, ending on the MyPLAYER reveal.
+Position, Body, Look, Potential, Badges, Moves, Name, then a scouting report. Height, weight and wingspan cap each rating, ratings share a 1,650-point budget, and **Badge goals** raises the ratings a badge needs. Saved players, share links and compare are under **My players**.
 
-## Sculpted players
+## Controls
 
-Every player is sculpted from their MyPLAYER build, not modeled by hand:
-
-- **The shape:** the body is described as smoothly blended shapes (shoulders, pecs, lats, biceps, quads, calves and glutes; a jaw, cheekbones, nose, lips, brow and ears; hands with five fingers; sneakers; a jersey and baggy shorts that sit on the body). It's turned into seamless meshes with *surface nets* (`public/js/charmesh.js`, `public/js/charspec.js`).
-- **The skeleton:** meshes are skinned to a real skeleton, so every animation, dribble move and dunk bends the body smoothly.
-- **Your build changes everything:** height, weight, wingspan, body type, skin tone, hair, facial hair and tattoos (drawn with an ink shader) all reshape or recolor the model. Each player also gets a consistent face derived from their name.
-- **Speed:** meshes are generated on Web Workers behind a loading screen and cached per build. The detail level follows **Settings → Graphics**.
-
-## Look and sound
-
-- The court uses **CC0 photo-scanned materials**: asphalt, concrete, a chain-link fence and metal poles. Players wear mesh-fabric jerseys and the ball is pebbled leather.
-- Night lighting comes from an **HDR environment map**, four floodlights, a glass backboard, a cloth net that ripples on makes, a live shot clock, a neon sign and a city skyline.
-- **Post-processing:** bloom, anti-aliasing and (on High) ambient occlusion. **Settings → Graphics** switches between Low, Medium and High.
-- **Recorded CC0 sound:** ball bounces, rim and backboard hits, net swishes, sneaker squeaks, crowd cheers and court ambience.
-- The main menu runs a live AI game in the background, and its tiles are rendered from the game itself.
-- Sources and licenses are in [`public/assets/CREDITS.md`](public/assets/CREDITS.md).
-
-## Play (`/play.html`)
-
-A 2K-style main menu over your 3D player, with four modes:
-
-- **Play Now**: 2v2 or 3v3 against the AI. Choose a game to 11 or 21, 1s & 2s or 2s & 3s scoring, and Rookie through Hall of Fame difficulty.
-- **Blacktop Online**: create a room and share the 4-letter code or invite link. Friends join from their own devices and pick **Home** or **Away**. AI fills empty spots, so co-op vs AI, 1v1 with AI teammates, and full 3v3 humans all work. The host sets the rules and starts once everyone is ready.
-- **MyPLAYER**: jumps to the builder.
-- **Settings**: sound, camera (Broadcast / Close), player name tags, graphics quality, **touch controls (Auto / On / Off)**, crowd ambience, and a button to replay the intro trailer.
-
-Pick any of your saved builds or one of 8 preset players from the profile button. **Create New** opens the builder.
-
-How a game plays:
-
-- **Shot meter:** hold Shoot, then release in the white window. The window grows with your shooting ratings and badges and shrinks when a defender contests. Near the rim you get a layup or dunk, depending on your height, vertical and dunk ratings.
-- **Ratings drive everything:** speed, steals, blocks, rebounding reach, finishing and passing lanes.
-- **Streetball rules:** clear the ball past the arc after a steal or defensive rebound, a 20-second shot clock, and out of bounds is a turnover.
-- **Instant replays** of dunks, ankle-breakers, blocks and game-winners, in slow motion from a cinematic camera. Press E or F to skip, or turn them off in Settings. Offline only.
-- **Game feel:** hit-stop and camera shake on slams and blocks, slow motion on the game-winner, and a run cycle with hip twist, arm pump and toe-off.
-- **Box score, Player of the Game and grade** at the end, plus **Rep** that ranks you up across games: Rookie, Starter, Pro, All-Star, Superstar, Legend.
-
-| Action | Keyboard | Phone |
+| Action | Keyboard | Controller |
 | --- | --- | --- |
-| Menus | Arrows, Enter, Esc | Tap |
-| Move | WASD / arrows | Left stick |
-| Sprint | Shift | Push the stick to the edge, or Sprint |
-| Shoot (hold & release) / layup / dunk | E | Shoot |
-| Pass · call for the ball | F | Pass |
-| Crossover | Z | Cross |
-| Behind the back | X | BTB |
-| Spin move | C | Spin |
-| Step-back (opens up a jumper) | V | Step |
-| Contest / block (defense) | E | Block |
-| Steal (defense) | F | Steal |
-| Defensive stance (hold) | G | Guard |
-| Pause | Esc | Pause button |
+| Move / sprint | WASD / Shift | Left stick / RT |
+| Shoot, layup, dunk | Hold E, release in the green | Hold X, or right stick down |
+| Crossover / behind the back | Z / X | Right stick away from the ball / up |
+| Spin / step back | C / V | B / A |
+| Hesitation | B | Right stick toward the ball |
+| Guard | Hold G | LT |
+| Block or rebound / steal | E or Space / F | Y / X |
 
-**Dribble moves:** quicker and nastier with a higher Ball Handle, Speed With Ball, a better dribble style and the Ankle Assassin badge. A good move can shake a defender (they stumble) or break their ankles (they hit the floor). Chaining two different moves quickly gives a combo bonus. Crossovers are the easiest to steal and spins the hardest. A step-back gives you about a second of extra space for a jumper. AI ball handlers use the moves too.
+Touch controls can be set to Auto, On or Off in Settings.
 
-**Guard (G):** a low stance with quicker slides, tougher contests and better resistance to ankle-breakers, but slower top speed.
+## Code
 
-### How online play works
-
-`src/worker.js` serves the site and runs a `Room` **Durable Object** per room code (SQLite-backed, so it works on the Workers free plan). The room holds the lobby and relays messages over WebSockets:
-
-- The **host's browser runs the game simulation**. It streams snapshots about 20 times a second, and other players send their controller input to the host.
-- If a player disconnects, the AI takes over their player. If the host leaves, the game ends and the next player becomes host.
-- The host should keep their tab open. The game keeps running if they switch tabs.
-- Rooms expire after 6 hours.
+- `public/js/engine/`: `sim.js` (rules and physics), `ai.js`, `view.js` (rendering), `human.js` (characters), `motion.js` (motion matching), `arena.js`, `match.js`, `league.js`, `career.js`, `stage.js` (creator preview), `intro.js` (trailer).
+- `public/js/creator.js`, `play.js`: the two pages. `build.js`, `data.js`: MyPLAYER rules.
+- `src/worker.js`: static site plus the `Room` Durable Object. The host's browser runs the game and the room relays it.
+- Credits: [`public/assets/CREDITS.md`](public/assets/CREDITS.md).
 
 ## Run locally
 

@@ -109,13 +109,18 @@ export const COUNTRIES = ['United States', 'Canada', 'Australia', 'Serbia', 'Fra
 export const COLLEGES = ['Duke', 'Kentucky', 'Kansas', 'North Carolina', 'UCLA', 'Gonzaga', 'Villanova', 'Michigan State', 'Arizona', 'UConn', 'Baylor', 'Houston', 'Texas', 'Florida', 'Syracuse', 'Indiana', 'Georgetown', 'Memphis', 'Overtime Elite', 'G League Ignite', 'International', 'Straight from High School', 'Rucker Park, NY', 'Venice Beach, CA', 'Brooklyn, NY', 'Chicago, IL', 'Oakland, CA', 'Baltimore, MD', 'Compton, CA', 'Philadelphia, PA'];
 
 export const SKIN_TONES = ['#f4d5bd', '#e8bf9f', '#d9a47f', '#c68b62', '#ad7349', '#8f5b37', '#76462a', '#5e3720', '#4a2a18', '#3a2012'];
-export const HAIR_STYLES = ['Bald', 'Buzz Cut', 'Low Fade', 'Short Crop', 'Side Part', 'Waves', 'High Top', 'Afro', 'Twists', 'Dreads', 'Cornrows', 'Man Bun', 'Mohawk', 'Curly Top'];
+export const HAIR_STYLES = ['Bald', 'Buzz Cut', 'Low Fade', 'Short Crop', 'Side Part', 'Waves', 'High Top', 'Afro', 'Twists', 'Dreads', 'Cornrows', 'Man Bun', 'Mohawk', 'Curly Top', 'Mini Afro', 'Frohawk', 'Short Twists', 'Long Dreads'];
 export const HAIR_COLORS = { Black: '#141010', 'Dark Brown': '#2e1d14', Brown: '#5a3a24', Blonde: '#c9a35b', Bleached: '#e8dfc4', Red: '#8e3a1e', Gray: '#8a8a8a', Neon: '#39ff14' };
-export const FACIAL_HAIR = ['None', 'Stubble', 'Mustache', 'Goatee', 'Chin Strap', 'Full Beard', 'Big Beard'];
+export const FACIAL_HAIR = ['None', 'Stubble', 'Mustache', 'Goatee', 'Chin Strap', 'Full Beard', 'Big Beard', 'Short Boxed', 'Soul Patch'];
+// face shaping: slider key -> label. Values run -1..1 on top of the chosen face preset
+export const FACES = 12, FACE_SLIDERS = { headW: 'Head width', cheekbone: 'Cheekbones', jaw: 'Jaw', chinW: 'Chin width', chinH: 'Chin length', eyeSize: 'Eye size', noseW: 'Nose width', noseLen: 'Nose length', nostril: 'Nostrils', mouthW: 'Mouth width', lips: 'Lip fullness' };
+export const GEAR = ['Headband', 'Glasses', 'Left Arm Sleeve', 'Right Arm Sleeve', 'Left Wristband', 'Right Wristband', 'Left Leg Sleeve', 'Right Leg Sleeve', 'Left Knee Pad', 'Right Knee Pad'];
+export const GEAR_COLORS = { Black: '#16161a', White: '#f0f0f2', Red: '#c4122a', Gold: '#e0a92e' };
+export const SHOE_STYLES = ['Classic', 'Bolt', 'Wave', 'Fade', 'Stripes', 'Splatter'], TATTOO_STYLES = ['Mixed', 'Script', 'Tribal', 'Roses', 'Geometric'];
 export const EYE_COLORS = { Brown: '#5a3418', 'Dark Brown': '#2f1a0c', Hazel: '#8a6a2e', Green: '#3f7a3a', Blue: '#3a6fb0', Gray: '#7c8a94', Amber: '#b8801d' };
 export const TATTOO_SPOTS = ['Left Sleeve', 'Right Sleeve', 'Left Forearm', 'Right Forearm', 'Chest', 'Neck', 'Left Leg', 'Right Leg'];
 export const JERSEY_COLORS = { Volt: '#39ff14', Black: '#141414', White: '#f2f2f2', Red: '#c8102e', Royal: '#1d4ed8', Purple: '#5b2a86', Gold: '#f2b705', Teal: '#008c8c', Orange: '#f26b1d', Navy: '#0c2340' };
-export const SHOE_COLORS = { 'Triple Black': '#111111', 'Triple White': '#f2f2f2', Volt: '#39ff14', 'Bred Red': '#b3001b', 'Royal Blue': '#1d4ed8', 'Gold Rush': '#e3a400' };
+export const SHOE_COLORS = { 'Triple Black': '#111111', 'Triple White': '#f2f2f2', Volt: '#39ff14', 'Bred Red': '#b3001b', 'Royal Blue': '#1d4ed8', 'Gold Rush': '#e3a400', 'Purple Reign': '#5a2ca0', Infrared: '#ff4a3d', Mint: '#8fe0c4', Cream: '#e9dcc0' };
 
 export const FIRST_NAMES = ['Marcus', 'Jaylen', 'Tyrese', 'Darius', 'Malik', 'Andre', 'Caleb', 'Isaiah', 'Xavier', 'Devin', 'Luka', 'Nikola', 'Mateo', 'Kofi', 'Elijah', 'Jalen', 'Cam', 'Trey', 'Amari', 'Zion', 'Rafael', 'Kenji', 'Dante', 'Omari', 'Bryce', 'Theo', 'Silas', 'Khalil', 'Ezra', 'Quentin'];
 export const LAST_NAMES = ['Reed', 'Carter', 'Okafor', 'Banks', 'Vasquez', 'Whitfield', 'Mensah', 'Holloway', 'Pierce', 'Grant', 'Novak', 'Ellison', 'Draper', 'Kingsley', 'Abara', 'Monroe', 'Sato', 'Delgado', 'Fontaine', 'Hayes', 'Brooks', 'Sterling', 'Mbeki', 'Castillo', 'Walker', 'Dupree', 'Ivanov', 'Lockett', 'Rhodes', 'Ashford'];

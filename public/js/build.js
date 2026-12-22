@@ -1,7 +1,7 @@
 import {
   ATTR_GROUPS, ATTRS, ATTR_KEYS, ATTR_MIN, ATTR_MAX, CAP_RULES, HEIGHT_MIN, HEIGHT_MAX, BUILD_BUDGET,
   BODY_TYPES, POSITIONS, POSITION_KEYS, COUNTRIES, COLLEGES, SKIN_TONES, HAIR_STYLES, HAIR_COLORS,
-  FACIAL_HAIR, EYE_COLORS, TATTOO_SPOTS, JERSEY_COLORS, SHOE_COLORS, FIRST_NAMES, LAST_NAMES, NICKNAMES,
+  FACIAL_HAIR, EYE_COLORS, TATTOO_SPOTS, JERSEY_COLORS, SHOE_COLORS, FACES, FACE_SLIDERS, GEAR, GEAR_COLORS, SHOE_STYLES, TATTOO_STYLES, FIRST_NAMES, LAST_NAMES, NICKNAMES,
   BADGES, BADGE_TIER_STEPS, ANIMATIONS, ANIM_KEYS,
 } from './data.js';
 
@@ -238,7 +238,7 @@ export function defaultBuild() {
     identity: { first: 'Marcus', last: 'Reed', nickname: 'Blacktop', number: '0', age: 20, country: 'United States', college: 'Brooklyn, NY' },
     position: 'PG',
     body: { height: 75, weight: 190, wingspan: 79, bodyType: 'Athletic' },
-    look: { skin: SKIN_TONES[5], hair: 'Low Fade', hairColor: 'Black', facialHair: 'Stubble', eyeColor: 'Brown', tattoos: [], jersey: 'Red', shoes: 'Triple Black' },
+    look: { skin: SKIN_TONES[5], hair: 'Low Fade', hairColor: 'Black', facialHair: 'Stubble', eyeColor: 'Brown', tattoos: [], jersey: 'Red', shoes: 'Triple Black', face: { p: 1 }, gear: [], gearColor: 'Black', shoeStyle: 'Classic', shoeAccent: 'Bred Red', tatStyle: 'Mixed' },
     attrs, badges: {},
     anims: Object.fromEntries(ANIM_KEYS.map(k => [k, ANIMATIONS[k].multi ? [] : ANIMATIONS[k].items[0].id])),
   };
@@ -272,6 +272,7 @@ export function randomBuild() {
     skin: pick(SKIN_TONES), hair: pick(HAIR_STYLES), hairColor: Math.random() < 0.75 ? pick(['Black', 'Dark Brown', 'Brown']) : pick(Object.keys(HAIR_COLORS)),
     facialHair: pick(FACIAL_HAIR), eyeColor: pick(Object.keys(EYE_COLORS)),
     tattoos: TATTOO_SPOTS.filter(() => Math.random() < 0.25), jersey: pick(Object.keys(JERSEY_COLORS)), shoes: pick(Object.keys(SHOE_COLORS)),
+    face: { p: randInt(1, FACES) }, gear: GEAR.filter(() => Math.random() < 0.13), gearColor: pick(Object.keys(GEAR_COLORS)), shoeStyle: pick(SHOE_STYLES), shoeAccent: pick(Object.keys(SHOE_COLORS)), tatStyle: pick(TATTOO_STYLES),
   };
   const caps = computeCaps(b.body);
   const focus = pick(FOCI[position]);
@@ -323,6 +324,9 @@ export function sanitizeBuild(raw) {
       facialHair: oneOf(raw.look?.facialHair, FACIAL_HAIR, 'None'), eyeColor: oneOf(raw.look?.eyeColor, Object.keys(EYE_COLORS), 'Brown'),
       tattoos: Array.isArray(raw.look?.tattoos) ? raw.look.tattoos.filter(t => TATTOO_SPOTS.includes(t)) : [],
       jersey: oneOf(raw.look?.jersey, Object.keys(JERSEY_COLORS), 'Red'), shoes: oneOf(raw.look?.shoes, Object.keys(SHOE_COLORS), 'Triple Black'),
+      face: { p: clamp(parseInt(raw.look?.face?.p, 10) || 0, 0, FACES), ...Object.fromEntries(Object.keys(FACE_SLIDERS).filter(k => +raw.look?.face?.[k]).map(k => [k, clamp(+raw.look.face[k], -1, 1)])) },
+      gear: Array.isArray(raw.look?.gear) ? GEAR.filter(g => raw.look.gear.includes(g)) : [], gearColor: oneOf(raw.look?.gearColor, Object.keys(GEAR_COLORS), 'Black'),
+      shoeStyle: oneOf(raw.look?.shoeStyle, SHOE_STYLES, 'Classic'), shoeAccent: oneOf(raw.look?.shoeAccent, Object.keys(SHOE_COLORS), 'Bred Red'), tatStyle: oneOf(raw.look?.tatStyle, TATTOO_STYLES, 'Mixed'),
     },
     attrs: Object.fromEntries(ATTR_KEYS.map(k => [k, parseInt(raw.attrs?.[k], 10) || ATTR_MIN])),
     badges: Object.fromEntries(Object.entries(raw.badges || {}).filter(([id, t]) => BADGES.some(x => x.id === id) && Number.isInteger(t) && t >= 0 && t <= 4)),

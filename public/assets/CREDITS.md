@@ -1,15 +1,9 @@
 # Asset credits
 
-Every asset in this folder is public domain (CC0), so no attribution is required. It's listed here anyway.
-
-## Textures (`tex/`) from [ambientCG](https://ambientcg.com) (CC0)
-- `asphalt_*`: Asphalt 031
-- `concrete_*`: Concrete 034
-- `fence_*`: Fence 007 A
-- `metal_*`: Metal 032
-- `fabric_*`: Fabric 061
-- `leather_*`: Leather 037
-- `night_env.hdr`: Night Environment HDRI 011, downscaled to 512x256
+## Characters (`char/`)
+- Body, clothes, hair cards, eyes and skins: [MakeHuman](http://www.makehumancommunity.org) base assets (CC0), refitted for this game.
+- Motion: CMU Graphics Lab Motion Capture Database. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+- `crowd.webp` and the pictures in `ui/` are rendered from the game's own players.
 
 ## Sounds (`sfx/`) from [OpenGameArt](https://opengameart.org) (CC0), trimmed and filtered
 - `bounce*`, `rim*`, `board`, `dunk`, `squeak`: "100 CC0 SFX" and "100 CC0 metal and wood SFX"
