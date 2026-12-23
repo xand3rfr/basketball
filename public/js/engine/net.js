@@ -2,7 +2,7 @@
 export async function createRoom() {
   const r = await fetch('/api/rooms', { method: 'POST' });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok || !data.code) throw new Error(data.error || 'Could not create a room.');
+  if (!r.ok || !data.code) throw new Error(data.error || (r.status === 405 || r.status === 404 ? 'Online play is not set up on this site yet.' : 'Could not create a room.'));
   return data.code;
 }
 
