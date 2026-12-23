@@ -95,10 +95,10 @@ function finish(m) {
 
 // ---------------------------------------------------------------- online
 async function join(code) {
-  leave(); const n = net = new Net(), b = me(); try { await n.connect(code, { name: nameOf(b), build: b }); } catch (e) { net = null; return toast(e.message); } ready = false; const drop = m => { if (match) toMenu(net ? 'lobby' : 'online'); else go(net ? 'lobby' : 'online'); toast(m); };
+  leave(); const n = net = new Net(), b = me(); toast('Connecting'); try { await n.connect(code, { name: nameOf(b), build: b }); } catch (e) { if (net === n) { net = null; toast(e.message); } return; } if (net !== n) return n.close(); ready = false; const drop = m => { if (match) toMenu(net ? 'lobby' : 'online'); else go(net ? 'lobby' : 'online'); toast(m); };
   n.on('lobby', m => { lobby = m; const p = m.players.find(x => x.id === n.id); ready = !!p?.ready; if (screen === 'lobby' && !match) { drawLobby(); stage(); } }).on('error', m => toast(m.msg)).on('start', m => { const c = m.cfg, i = c.ids?.indexOf(n.id); if (i !== 0 && i !== 1) return; const builds = c.builds.map(fromNet); begin({ builds, teams: builds.map(teamOf), names: c.names.map(String), me: i, target: c.target, makeTake: c.makeTake, seed: c.seed, net: n, host: i === 0 }); setTimeout(() => { if (match) match.online = true; }, 400); })
     .on('st', m => match?.net && match.onState(m.s)).on('in', m => match?.net && match.onInput(m.i)).on('pong', m => { match?.pong?.(m.at); if (match) $('ping').textContent = `${Math.round(match.rtt * 1000)} ms`; }).on('left', () => { if (match && !match.done) { match.aiTakeover(); toast('They left. The CPU is taking over.'); } })
-    .on('toLobby', () => toMenu('lobby')).on('hostLeft', () => drop('The host left the game.')).on('disconnect', () => { net = lobby = null; drop('Lost connection to the room.'); }); history.replaceState(null, '', `${location.pathname}?room=${n.code}`); go('lobby');
+    .on('toLobby', () => toMenu('lobby')).on('hostLeft', () => { leave(); drop('The host left the game.'); }).on('disconnect', () => { net = lobby = null; drop('Lost connection to the room.'); }); history.replaceState(null, '', `${location.pathname}?room=${n.code}`); go('lobby');
 }
 function leave() { net?.close(); net = lobby = null; ready = false; $('ping').textContent = ''; if (location.search) history.replaceState(null, '', location.pathname); }
 function drawLobby() {

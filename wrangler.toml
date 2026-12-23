@@ -1,17 +1,9 @@
-name = "blacktop-legends"
-main = "src/worker.js"
+# Cloudflare Pages project. Pages builds it on every push to main.
+name = "basketballers"
 compatibility_date = "2025-09-01"
+pages_build_output_dir = "public"
 
-[assets]
-directory = "./public"
-binding = "ASSETS"
-not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
-
-[[durable_objects.bindings]]
-name = "ROOMS"
-class_name = "Room"
-
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["Room"]
+[[d1_databases]]
+binding = "DB"
+database_name = "blacktop-rooms"
+database_id = "34d6f684-bdae-45d7-8115-5a44fe83791a"

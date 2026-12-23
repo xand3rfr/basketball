@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Blacktop Legends: MyPLAYER - an NBA 2K-style player builder that runs on Cloudflare Workers",
+  "description": "Blacktop Legends: MyPLAYER - an NBA 2K-style player builder that runs on Cloudflare Pages",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev": "wrangler d1 execute blacktop-rooms --local --file schema.sql && wrangler pages dev",
+    "deploy": "wrangler pages deploy",
     "test": "node --test test/*.test.js"
   },
   "devDependencies": {

@@ -1,5 +1,0 @@
-# Used only by Cloudflare Pages when it publishes the repo root: serves the site from public/.
-/public/* /:splat 302
-/play.html /play 302
-/index.html / 302
-/* /public/:splat 200
